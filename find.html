@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAFAF8">
+<title>Find art — Docent</title>
+<link rel="icon" href="/assets/logo/docent-logo.png">
+<style>
+  @font-face { font-family: 'Afacad'; src: url('/assets/fonts/Afacad-VariableFont_wght.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: 'Archivo'; src: url('/assets/fonts/Archivo-VariableFont_wdth-wght.ttf') format('truetype'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+  @font-face { font-family: 'Newsreader'; src: url('/assets/fonts/Newsreader-VariableFont_opsz-wght.ttf') format('truetype'); font-weight: 200 800; font-display: swap; }
+  :root {
+    --ground: #FAFAF8; --white: #fff; --ink: #1C1A17; --muted: #5C5651; --rule: #D9D5CC;
+    --ultra: #2B4FA0; --ultra-deep: #1A3060; --verm: #A8432A; --verdi: #2D7A5E; --mat: #E8E4DA;
+    --ui: 'Afacad', system-ui, sans-serif; --head: 'Archivo', 'Arial Narrow', system-ui, sans-serif; --serif: 'Newsreader', Georgia, serif;
+    --gut: clamp(16px, 3vw, 32px);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  body { background: var(--ground); color: var(--ink); font: 17px/1.4 var(--ui); padding-bottom: 64px; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--ultra); outline-offset: 2px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px var(--gut); background: var(--white); border-bottom: 2px solid var(--ink); }
+  .home { display: flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; font-size: 26px; font-weight: 700; }
+  .home img { height: 40px; }
+  .back { color: inherit; font-weight: 600; text-underline-offset: 4px; padding: 10px 0; }
+  main { padding: 0 var(--gut); max-width: 1680px; margin: 0 auto; }
+  h1 { font: 900 clamp(44px, 9vw, 92px)/.9 var(--head); font-stretch: 70%; letter-spacing: -.02em; padding: 28px 0 18px; }
+  .search { display: flex; border: 2px solid var(--ink); background: var(--white); }
+  .search input { flex: 1; min-width: 0; border: 0; background: none; padding: 14px 16px; font-size: 20px; }
+  .search input:focus { outline: none; }
+  .search:focus-within { box-shadow: 0 0 0 3px var(--ultra); }
+  .search button { border: 0; background: var(--ink); color: var(--white); padding: 0 24px; font-weight: 700; font-size: 18px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; align-items: center; }
+  .filters select { appearance: none; border: 1.5px solid var(--ink); border-radius: 0; background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%231C1A17' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center; padding: 9px 34px 9px 12px; min-height: 44px; max-width: 100%; text-overflow: ellipsis; }
+  .filters select.on { background-color: var(--ultra-deep); color: var(--white); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E"); }
+  .check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-right: 6px; cursor: pointer; }
+  .check input { width: 20px; height: 20px; accent-color: var(--ultra-deep); }
+  .link { border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; font-weight: 600; min-height: 44px; padding: 0 4px; }
+  .ideas { margin-top: 22px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .row { display: flex; gap: 12px; align-items: baseline; }
+  .row h2 { flex: 0 0 76px; font: 600 16px/1.3 var(--ui); color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1.5px solid var(--ink); background: none; padding: 7px 13px; min-height: 40px; border-radius: 99px; white-space: nowrap; }
+  .chip:hover { background: var(--ink); color: var(--white); }
+  .bar { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; margin: 30px 0 12px; padding-top: 14px; border-top: 2px solid var(--ink); }
+  .bar h2 { font: 800 28px/1.1 var(--head); font-stretch: 75%; }
+  .bar p { color: var(--muted); }
+  .grid { display: flex; flex-wrap: wrap; gap: 22px 14px; list-style: none; padding: 0; }
+  .grid::after { content: ''; flex: 1000 1 0; }
+  .grid li { --h: 230px; flex: calc(var(--r) * 100) 1 calc(var(--r) * var(--h)); max-width: calc(var(--r) * var(--h) * 1.6); min-width: 0; }
+  .work { display: block; width: 100%; border: 0; background: none; padding: 0; text-align: left; }
+  .pic { display: block; aspect-ratio: var(--r); background: var(--rule); overflow: hidden; }
+  .pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; }
+  .work:hover img { transform: scale(1.02); }
+  .work b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 8px; font: 500 17px/1.25 var(--serif); }
+  .work small { display: block; font-size: 15px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .note { padding: 40px 0; font-size: 19px; max-width: 52ch; }
+  .more { display: block; margin: 34px auto 0; }
+  .btn { border: 2px solid var(--ink); background: var(--white); padding: 12px 22px; min-height: 48px; font-weight: 700; font-size: 18px; }
+  .btn.main { background: var(--verm); border-color: var(--verm); color: var(--white); }
+  .btn.done { background: var(--verdi); border-color: var(--verdi); }
+  .btn:disabled { opacity: .65; cursor: default; }
+  dialog { border: 0; padding: 0; margin: auto; width: min(980px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); overflow: auto; background: var(--ground); color: inherit; }
+  dialog::backdrop { background: rgba(13, 13, 13, .72); }
+  .tv { margin: 0; background: #0D0D0D; padding: clamp(8px, 1.6vw, 16px); }
+  .screen { aspect-ratio: 16/9; background: var(--mat); overflow: hidden; position: relative; width: min(100%, calc((100dvh - 375px) * 16 / 9)); min-width: min(100%, 320px); margin: 0 auto; }
+  .screen img { position: absolute; inset: 6% 4%; width: 92%; height: 88%; object-fit: contain; display: block; }
+  .screen.fill img { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
+  .info { padding: 18px clamp(16px, 3vw, 28px) 24px; display: grid; gap: 16px; }
+  .info h2 { font: 500 clamp(24px, 3.4vw, 34px)/1.15 var(--serif); }
+  .info p { color: var(--muted); }
+  .fit { display: inline-flex; border: 1.5px solid var(--ink); width: max-content; }
+  .fit button { border: 0; background: none; padding: 9px 16px; min-height: 44px; }
+  .fit button[aria-pressed=true] { background: var(--ink); color: var(--white); }
+  .acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .say { min-height: 1.4em; font-weight: 600; color: var(--ink) !important; }
+  .say.bad { color: var(--verm) !important; }
+  .close { margin-left: auto; }
+  @media (max-width: 640px) {
+    .home img { height: 32px; } .home { font-size: 22px; }
+    .search button { padding: 0 16px; }
+    .filters { display: grid; grid-template-columns: 1fr 1fr; } .filters select { width: 100%; }
+    .row { display: block; } .row h2 { margin-bottom: 6px; }
+    .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--gut)); padding: 3px var(--gut); scrollbar-width: none; }
+    .grid li { --h: 150px; }
+    dialog { width: 100vw; max-height: 100dvh; margin: auto 0 0; }
+    .acts .btn { flex: 1 1 100%; } .close { margin: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="/"><img src="/assets/logo/docent-logo.png" alt="">Docent</a>
+  <a class="back" href="/">On your Frame</a>
+</header>
+<main>
+  <h1>find art.</h1>
+  <form id="form" role="search">
+    <div class="search">
+      <input id="q" type="search" list="artists" placeholder="Artist, title or subject" aria-label="Search for an artist, title or subject" autocomplete="off" enterkeyhint="search" maxlength="120">
+      <button>Search</button>
+    </div>
+    <datalist id="artists"></datalist>
+    <div class="filters">
+      <select id="museum" aria-label="Museum"><option value="">Any museum</option></select>
+      <select id="style" aria-label="Style"><option value="">Any style</option></select>
+      <select id="era" aria-label="Era"><option value="">Any era</option></select>
+      <select id="kind" aria-label="Type"><option value="">Paintings</option><option value="prints">Prints</option></select>
+      <label class="check"><input id="wide" type="checkbox" checked>Landscape only</label>
+      <button type="button" class="link" id="surprise">Surprise me</button>
+      <button type="button" class="link" id="clear" hidden>Clear all</button>
+    </div>
+  </form>
+  <section class="ideas" id="ideas" aria-label="Ideas"></section>
+  <div class="bar"><h2 id="heading">Famous paintings</h2><p id="status" role="status"></p></div>
+  <ul class="grid" id="grid"></ul>
+  <p class="note" id="note" hidden></p>
+  <button class="btn more" id="more" hidden>Show more</button>
+</main>
+
+<dialog id="sheet" aria-labelledby="wTitle">
+  <div class="tv"><div class="screen" id="screen"><img id="wImg" alt=""></div></div>
+  <div class="info">
+    <div><h2 id="wTitle"></h2><p id="wBy"></p><p id="wWhere"></p></div>
+    <div class="fit" role="group" aria-label="How it fits the screen">
+      <button type="button" data-fit="fill">Fill the screen</button>
+      <button type="button" data-fit="whole">Whole picture</button>
+    </div>
+    <p class="say" id="say" role="status"></p>
+    <div class="acts">
+      <button class="btn main" id="show">Show on the Frame</button>
+      <button class="btn" id="save">Save for later</button>
+      <button class="link close" id="close">Close</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const IDEAS = {
+  Artists: ['Claude Monet', 'Vincent van Gogh', 'J. M. W. Turner', 'Johannes Vermeer', 'Caspar David Friedrich', 'Gustav Klimt', 'Camille Pissarro', 'Paul Cézanne', 'Albert Bierstadt', 'Winslow Homer', 'Wassily Kandinsky', 'Vilhelm Hammershøi'],
+  Subjects: ['Sea', 'Winter', 'Flowers', 'Garden', 'Mountain', 'River', 'Night', 'Ship', 'Forest', 'Still life', 'Horse', 'Dog', 'Autumn', 'Bridge'],
+};
+const FILTERS = ['museum', 'style', 'era', 'kind'];
+let options = null, page = 0, run = 0, seen = new Set(), current = null, fit = 'whole', busy = false;
+
+function el(tag, props = {}, ...kids) {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids);
+  return n;
+}
+async function api(url, opts) {
+  let r;
+  try { r = await fetch(url, opts); } catch { throw new Error('Docent isn’t answering. Check your connection and try again.'); }
+  const type = r.headers.get('content-type') || '';
+  if (!type.includes('json')) throw new Error('You may need to sign in again. Reload the page.');
+  const d = await r.json();
+  if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'Something went wrong. Try again.');
+  return d;
+}
+
+// --- What's being searched lives in the address, so Back and sharing work ---
+function readUrl() {
+  const p = new URLSearchParams(location.search);
+  $('q').value = p.get('q') || '';
+  for (const f of FILTERS) { $(f).value = p.get(f) || ''; if ($(f).selectedIndex < 0) $(f).value = ''; }
+  $('wide').checked = p.get('shape') !== 'any';
+}
+function params() {
+  const p = new URLSearchParams();
+  const q = $('q').value.trim();
+  if (q) p.set('q', q);
+  for (const f of FILTERS) if ($(f).value) p.set(f, $(f).value);
+  if (!$('wide').checked) p.set('shape', 'any');
+  return p;
+}
+function go() {
+  const s = params().toString();
+  if (s !== location.search.slice(1)) history.pushState(null, '', s ? '?' + s : location.pathname);
+  search();
+}
+
+function heading(artist) {
+  const pick = f => $(f).value && $(f).selectedOptions[0].textContent;
+  const parts = [artist || $('q').value.trim(), pick('style'), pick('era'), pick('museum'), pick('kind')].filter(Boolean);
+  return parts.length ? parts.join(', ') : 'Famous paintings';
+}
+async function load(p, pageNo) {
+  const a = new URLSearchParams(p);
+  a.delete('shape');
+  a.set('wide', $('wide').checked);
+  a.set('page', pageNo);
+  return api('/api/find?' + a);
+}
+async function search(next = false) {
+  const me = ++run;
+  if (!next) { page = 0; seen = new Set(); $('grid').replaceChildren(); }
+  const any = params().toString() !== '';
+  $('ideas').hidden = any;
+  $('clear').hidden = !any;
+  for (const f of FILTERS) $(f).classList.toggle('on', !!$(f).value);
+  if (!next) $('heading').textContent = heading();
+  $('status').textContent = 'Looking…';
+  $('note').hidden = true;
+  $('more').disabled = true;
+  try {
+    const d = await load(params(), page);
+    if (me !== run) return;
+    const fresh = d.items.filter(w => !seen.has(w.key));
+    fresh.forEach(w => seen.add(w.key));
+    $('grid').append(...fresh.map(card));
+    $('heading').textContent = heading(d.artist);
+    $('status').textContent = d.problems.length ? `${d.problems.join(' and ')} didn’t answer, so some works are missing.` : '';
+    $('more').hidden = !d.more;
+    if (!seen.size) {
+      $('note').textContent = $('wide').checked
+        ? 'Nothing found. Try fewer filters, or turn off “Landscape only” to include tall pictures.'
+        : 'Nothing found. Try fewer filters or a different word.';
+      $('note').hidden = false;
+    }
+  } catch (e) {
+    if (me !== run) return;
+    $('status').textContent = '';
+    $('note').textContent = e.message;
+    $('note').hidden = false;
+    $('more').hidden = !next;
+    if (next) page--;
+  } finally {
+    if (me === run) $('more').disabled = false;
+  }
+}
+
+function card(w) {
+  const ratio = w.width && w.height ? Math.min(3, Math.max(.6, w.width / w.height)) : 1.4;
+  const img = el('img', { loading: 'lazy', alt: '', referrerPolicy: 'no-referrer', src: w.thumb });
+  const li = el('li');
+  img.onerror = () => { img.remove(); };
+  const b = el('button', { className: 'work', type: 'button' }, el('span', { className: 'pic' }, img), el('b', { textContent: w.title }),
+    el('small', { textContent: [w.artist || 'Unknown artist', w.year].filter(Boolean).join(', ') }), el('small', { textContent: w.museum }));
+  b.onclick = () => openWork(w);
+  li.style.setProperty('--r', ratio.toFixed(3));
+  li.append(b);
+  return li;
+}
+
+// --- One work, as it will look on the TV ---
+function setFit(f) {
+  fit = f;
+  $('screen').classList.toggle('fill', f === 'fill');
+  document.querySelectorAll('[data-fit]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fit === f));
+  resetButtons();
+}
+function resetButtons() {
+  if (busy) return;
+  $('show').textContent = 'Show on the Frame'; $('show').classList.remove('done');
+  $('show').disabled = $('save').disabled = false;
+  say('');
+}
+function say(text, bad) { $('say').textContent = text; $('say').classList.toggle('bad', !!bad); }
+function openWork(w) {
+  current = w;
+  const img = $('wImg');
+  img.referrerPolicy = 'no-referrer';
+  img.src = w.thumb;
+  const big = new Image();
+  big.referrerPolicy = 'no-referrer';
+  big.onload = () => { if (current === w) img.src = big.src; };
+  big.src = w.preview;
+  $('wTitle').textContent = w.title;
+  $('wBy').textContent = [w.artist || 'Unknown artist', w.year].filter(Boolean).join(', ');
+  $('wWhere').replaceChildren(w.museum ? w.museum + '. ' : '', el('a', { href: w.page, target: '_blank', rel: 'noopener noreferrer', textContent: 'About this work', style: 'color:inherit' }));
+  const r = w.width && w.height ? w.width / w.height : 1;
+  setFit(r > 1.5 && r < 2.1 ? 'fill' : 'whole');
+  if (!$('sheet').open) $('sheet').showModal();
+  $('sheet').scrollTop = 0;
+}
+async function send(show) {
+  const w = current;
+  busy = true;
+  $('show').disabled = $('save').disabled = true;
+  say('Getting the full-size picture and sending it to your Frame…');
+  const slow = setTimeout(() => say('Still sending. The Frame can take up to a minute.'), 15000);
+  let after;
+  try {
+    const d = await api('/api/find/send', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: w.key, fit, show }) });
+    if (show && !d.shown) after = () => say('Saved to your collection, but the Frame didn’t switch to it. Try again.', true);
+    else after = () => {
+      say(show ? 'It’s on your Frame now.' : d.already ? 'This is already in your collection.' : 'Saved to your collection.');
+      if (show) { $('show').textContent = 'On the Frame'; $('show').classList.add('done'); $('show').disabled = true; }
+      $('save').disabled = true;
+    };
+  } catch (e) {
+    after = () => say(e.message, true);
+  }
+  clearTimeout(slow);
+  busy = false;
+  resetButtons();
+  if (current === w) after();
+}
+
+async function surprise() {
+  $('surprise').disabled = true;
+  try {
+    const style = options.styles[Math.floor(Math.random() * options.styles.length)].id;
+    const d = await load(new URLSearchParams({ style }), Math.floor(Math.random() * 3));
+    const list = d.items.length ? d.items : (await load(new URLSearchParams({ style }), 0)).items;
+    if (list.length) openWork(list[Math.floor(Math.random() * list.length)]);
+  } catch (e) { $('status').textContent = e.message; }
+  $('surprise').disabled = false;
+}
+
+$('form').onsubmit = e => { e.preventDefault(); $('q').blur(); go(); };
+$('q').addEventListener('input', e => { if (e.inputType === 'insertReplacementText' || !('inputType' in e)) go(); });
+for (const f of [...FILTERS, 'wide']) $(f).onchange = go;
+$('clear').onclick = () => { $('q').value = ''; FILTERS.forEach(f => $(f).value = ''); $('wide').checked = true; go(); };
+$('more').onclick = () => { page++; search(true); };
+$('surprise').onclick = surprise;
+$('close').onclick = () => $('sheet').close();
+$('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').close(); };
+$('sheet').onclose = () => { current = null; };
+$('show').onclick = () => send(true);
+$('save').onclick = () => send(false);
+document.querySelectorAll('[data-fit]').forEach(b => b.onclick = () => { if (!busy) setFit(b.dataset.fit); });
+window.onpopstate = () => { readUrl(); search(); };
+
+(async () => {
+  const chip = (text, fn) => { const b = el('button', { className: 'chip', type: 'button', textContent: text }); b.onclick = fn; return b; };
+  const row = (name, chips) => $('ideas').append(el('div', { className: 'row' }, el('h2', { textContent: name }), el('div', { className: 'chips' }, ...chips)));
+  try {
+    options = await api('/api/find/options');
+    for (const [id, list] of [['museum', options.museums], ['style', options.styles], ['era', options.eras]])
+      $(id).append(...list.map(o => el('option', { value: o.id, textContent: o.name })));
+    $('artists').append(...options.artists.map(a => el('option', { value: a })));
+  } catch (e) { options = { styles: [], museums: [], eras: [], artists: [] }; }
+  for (const [name, list] of Object.entries(IDEAS)) row(name, list.map(t => chip(t, () => { $('q').value = t; go(); scrollTo(0, 0); })));
+  row('Styles', options.styles.map(s => chip(s.name, () => { $('style').value = s.id; go(); scrollTo(0, 0); })));
+  readUrl();
+  search();
+})();
+</script>
+</body>
+</html>

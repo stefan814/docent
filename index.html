@@ -1108,6 +1108,7 @@
       </div>
       <div class="header-controls">
         <span class="tv-status sg-wide" id="tvStatus"><span class="dot"></span>Finding your frame…</span>
+        <button class="sg-text" onclick="location.href='/find'">Find art</button>
         <button class="sg-text sg-wide" onclick="openSyncModal()">Sync</button>
         <button class="sg-text sg-wide" onclick="openAtmosphere()">Atmosphere</button>
         <button class="sg-text sg-wide" onclick="openSettings()">Settings</button>
@@ -2891,7 +2892,7 @@
         const [msg, sub] = favOnly
           ? ['no favorites here yet.', 'Open a work and press Favorite to keep it here.']
           : col ? ['this collection is empty.', 'Select artwork and add it here.']
-          : ['your tv is just a tv.', 'Drop some art to change that.'];
+          : ['your tv is just a tv.', 'Use Find art to choose a painting, or drop in your own.'];
         grid.classList.remove('grouped');
         grid.innerHTML = `<div class="empty-state"><h3 class="sg-head">${msg}</h3><p>${sub}</p></div>`;
         renderGroupNav(null);

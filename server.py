@@ -3768,6 +3768,23 @@ async def atmosphere_geocode(body: dict):
         raise HTTPException(404, "Location not found")
 
 
+# --- Find art (see art_search.py) ---
+
+def _known_content_ids() -> set[str]:
+    if _art_cache is not None:
+        return {item["content_id"] for item in _art_cache}
+    return set(_load_artwork_meta()["artwork"])
+
+
+import art_search  # noqa: E402
+
+app.include_router(art_search.build_router(
+    cache_dir=CACHE_DIR / "find",
+    upload=upload_art, select=select_art, load_meta=_load_artwork_meta, save_meta=_save_artwork_meta,
+    meta_lock=_meta_lock, current_ids=_known_content_ids,
+))
+
+
 def main():
     import uvicorn
     host = os.environ.get("DOCENT_HOST", "0.0.0.0")
